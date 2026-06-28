@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ตารางอ่านหนังสือ สอวน. ชีววิทยา ค่าย 1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { background: #F0FDF4; font-family: 'Sarabun', 'Segoe UI', sans-serif; overflow-x: hidden; }
+    button { font-family: inherit; }
+    ::-webkit-scrollbar { height: 4px; width: 4px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb { background: #14532D; border-radius: 4px; }
+    * { -webkit-tap-highlight-color: transparent; }
+    button:focus, button:focus-visible { outline: none; box-shadow: none; }
+
+    /* ── Slide transitions ── */
+    .slide-container {
+      position: relative;
+      overflow: hidden;
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0; }
+      to   { transform: translateX(0);    opacity: 1; }
+    }
+    @keyframes slideInLeft {
+      from { transform: translateX(-100%); opacity: 0; }
+      to   { transform: translateX(0);     opacity: 1; }
+    }
+    @keyframes slideOutLeft {
+      from { transform: translateX(0);    opacity: 1; }
+      to   { transform: translateX(-100%); opacity: 0; }
+    }
+    @keyframes slideOutRight {
+      from { transform: translateX(0);   opacity: 1; }
+      to   { transform: translateX(100%); opacity: 0; }
+    }
+
+    .slide-in-right  { animation: slideInRight  0.32s cubic-bezier(0.25,0.46,0.45,0.94) both; }
+    .slide-in-left   { animation: slideInLeft   0.32s cubic-bezier(0.25,0.46,0.45,0.94) both; }
+
+    /* ── Button press animation ── */
+    @keyframes btnPress {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(0.93); }
+      100% { transform: scale(1); }
+    }
+    .btn-press { animation: btnPress 0.18s ease both; }
+
+    /* ── Floating particles ── */
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg);   opacity: 0.7; }
+      100% { transform: translateY(-80px) rotate(360deg); opacity: 0; }
+    }
+    .particle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 14px;
+      animation: floatUp 1.2s ease-out forwards;
+      z-index: 9999;
+    }
+
+    /* ── Timer ring ── */
+    @keyframes timerPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(20,83,45,0.4); }
+      50%       { box-shadow: 0 0 0 16px rgba(20,83,45,0); }
+    }
+    .timer-running { animation: timerPulse 2s ease infinite; }
+
+    @keyframes timerDone {
+      0%   { transform: scale(1);   background: #14532D; }
+      25%  { transform: scale(1.08); background: #16A34A; }
+      50%  { transform: scale(1);   background: #22C55E; }
+      75%  { transform: scale(1.05); background: #16A34A; }
+      100% { transform: scale(1);   background: #14532D; }
+    }
+    .timer-done { animation: timerDone 0.6s ease 3; }
+
+    /* ── Sparkle on completed session ── */
+    @keyframes sparkle {
+      0%   { transform: scale(0) rotate(0deg);   opacity: 1; }
+      50%  { transform: scale(1.2) rotate(180deg); opacity: 0.8; }
+      100% { transform: scale(0) rotate(360deg);  opacity: 0; }
+    }
+    .sparkle {
+      position: fixed;
+      pointer-events: none;
+      font-size: 22px;
+      z-index: 9999;
+      animation: sparkle 0.9s ease-out forwards;
+    }
+
+    /* ── DNA helix loader (gimmick on timer) ── */
+    @keyframes dnaRotate {
+      from { transform: rotateY(0deg); }
+      to   { transform: rotateY(360deg); }
+    }
+    .dna-spin { animation: dnaRotate 2s linear infinite; display: inline-block; }
+
+    /* ── Streak badge bounce ── */
+    @keyframes badgeBounce {
+      0%,100% { transform: translateY(0) scale(1); }
+      30%      { transform: translateY(-6px) scale(1.15); }
+      60%      { transform: translateY(-2px) scale(1.05); }
+    }
+    .badge-bounce { animation: badgeBounce 0.5s ease; }
+
+    /* ── Progress wave ── */
+    @keyframes wave {
+      0%  { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100%{ background-position: 0% 50%; }
+    }
+    .progress-wave {
+      background: linear-gradient(90deg, #14532D, #22C55E, #86EFAC, #22C55E, #14532D);
+      background-size: 300% 100%;
+      animation: wave 3s ease infinite;
+    }
+
+    /* ── Focus mode glow ── */
+    @keyframes focusGlow {
+      0%,100% { box-shadow: 0 0 20px rgba(34,197,94,0.3); }
+      50%      { box-shadow: 0 0 40px rgba(34,197,94,0.7); }
+    }
+    .focus-glow { animation: focusGlow 2s ease infinite; }
+
+    /* ── Number count up ── */
+    @keyframes countUp {
+      from { transform: translateY(10px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .count-up { animation: countUp 0.3s ease both; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js" crossorigin></script>
+  <script>
+"use strict";
+const { useState, useEffect, useRef, useCallback } = React;
+
+// ===== DATE CONFIG =====
+const STUDY_START = new Date('2026-06-29T00:00:00');
+const STUDY_END   = new Date('2026-08-30T00:00:00');
+const THAI_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const THAI_MONTHS_FULL  = ['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+function thaiDate(d) { return `${d.getDate()} ${THAI_MONTHS_FULL[d.getMonth()]} ${d.getFullYear()+543}`; }
+function thaiShort(d){ return `${d.getDate()} ${THAI_MONTHS_SHORT[d.getMonth()]}`; }
+function getStudyStatus() {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const start = new Date(STUDY_START); start.setHours(0,0,0,0);
+  const end   = new Date(STUDY_END);   end.setHours(0,0,0,0);
+  const MS = 86400000;
+  if (today < start) return { phase:'before', daysUntilStart: Math.round((start-today)/MS) };
+  if (today > end)   return { phase:'after' };
+  const dayNumber = Math.round((today-start)/MS)+1;
+  const daysLeft  = Math.round((end-today)/MS);
+  const totalDays = Math.round((end-start)/MS)+1;
+  const pct = Math.min(100, Math.round(dayNumber/totalDays*100));
+  const weekIdx = Math.min(8, Math.floor((dayNumber-1)/7));
+  return { phase:'during', dayNumber, daysLeft, totalDays, pct, weekIdx };
+}
+
+// ===== PRIORITY STYLES =====
+const PC = {
+  critical: { bg:'#FFF1F2', border:'#FECACA', accent:'#DC2626' },
+  high:     { bg:'#FFF7ED', border:'#FED7AA', accent:'#EA580C' },
+  medium:   { bg:'#FEFCE8', border:'#FDE68A', accent:'#CA8A04' },
+  review:   { bg:'#F5F3FF', border:'#DDD6FE', accent:'#7C3AED' },
+  final:    { bg:'#F0FDF4', border:'#BBF7D0', accent:'#16A34A' },
+};
+
+// ===== CHAPTERS =====
+const CHAPTERS = [
+  { ch:1,  title:'กระบวนการทางวิทยาศาสตร์',                      grade:'ม.4', q:3,  week:1, pages:60 },
+  { ch:2,  title:'เคมีพื้นฐาน + สารชีวโมเลกุล + เอนไซม์',       grade:'ม.4', q:6,  week:1, pages:76 },
+  { ch:3,  title:'เซลล์ + การสำเลียงสาร + หายใจเซลล์',           grade:'ม.4', q:7,  week:1, pages:92 },
+  { ch:4,  title:'โครโมโซมและสารพันธุกรรม',                       grade:'ม.4', q:3,  week:2, pages:54 },
+  { ch:5,  title:'การถ่ายทอดลักษณะทางพันธุกรรม',                  grade:'ม.4', q:6,  week:2, pages:58 },
+  { ch:6,  title:'เทคโนโลยีทางดีเอ็นเอ',                         grade:'ม.4', q:3,  week:2, pages:50 },
+  { ch:7,  title:'วิวัฒนาการ',                                     grade:'ม.4', q:4,  week:3, pages:54 },
+  { ch:8,  title:'การสืบพันธุ์ของพืชดอก',                         grade:'ม.5', q:4,  week:3, pages:36 },
+  { ch:9,  title:'โครงสร้างและการเจริญเติบโตของพืชดอก',           grade:'ม.5', q:4,  week:3, pages:58 },
+  { ch:10, title:'การลำเลียงของพืช',                              grade:'ม.5', q:3,  week:3, pages:38 },
+  { ch:11, title:'การสังเคราะห์ด้วยแสง',                          grade:'ม.5', q:3,  week:4, pages:50 },
+  { ch:12, title:'การควบคุมการเจริญเติบโตและการตอบสนองของพืช',    grade:'ม.5', q:4,  week:4, pages:43 },
+  { ch:13, title:'ระบบย่อยอาหาร',                                 grade:'ม.5', q:3,  week:5, pages:42 },
+  { ch:14, title:'ระบบหายใจ',                                     grade:'ม.5', q:4,  week:5, pages:42 },
+  { ch:15, title:'ระบบหมุนเวียนเลือดและระบบน้ำเหลือง',            grade:'ม.5', q:2,  week:5, pages:46 },
+  { ch:16, title:'ระบบภูมิคุ้มกัน',                               grade:'ม.5', q:2,  week:5, pages:32 },
+  { ch:17, title:'ระบบขับถ่าย',                                   grade:'ม.5', q:3,  week:5, pages:30 },
+  { ch:18, title:'ระบบประสาทและอวัยวะรับความรู้สึก',              grade:'ม.6', q:5,  week:6, pages:68 },
+  { ch:19, title:'การเคลื่อนที่ของสิ่งมีชีวิต',                   grade:'ม.6', q:3,  week:6, pages:32 },
+  { ch:20, title:'ระบบต่อมไร้ท่อ',                                grade:'ม.6', q:3,  week:6, pages:42 },
+  { ch:21, title:'ระบบสืบพันธุ์และการเจริญเติบโต',                grade:'ม.6', q:3,  week:6, pages:48 },
+  { ch:22, title:'พฤติกรรมของสัตว์',                              grade:'ม.6', q:4,  week:6, pages:40 },
+  { ch:23, title:'ความหลากหลายทางชีวภาพ (อาณาจักร)',              grade:'ม.6', q:7,  week:7, pages:94 },
+  { ch:24, title:'ระบบนิเวศและประชากร',                           grade:'ม.6', q:8,  week:7, pages:72 },
+  { ch:25, title:'มนุษย์กับความยั่งยืนของสิ่งแวดล้อม',           grade:'ม.6', q:3,  week:7, pages:68 },
+];
+
+// ===== WEEKS =====
+const WEEKS = [
+  { week:1, dateRange:'29 มิ.ย. – 5 ก.ค. 69', focus:'รากฐาน ม.4 (เล่ม 1)', chapters:'บท 1–3', priority:'medium', totalQ:'~16 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 1 กระบวนการทางวิทยาศาสตร์', type:'📖 อ่าน+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 2 สารชีวโมเลกุล ส.1 (น้ำ+โปรตีน+ไขมัน+คาร์โบ)', type:'📖 อ่าน+วาด'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 2 กรดนิวคลีอิก + เอนไซม์ + โจทย์ท้ายบท', type:'✏️ โจทย์'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 3 เซลล์: ออร์แกเนลล์ + เยื่อหุ้มเซลล์', type:'📖 อ่าน+วาด'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 3 การสำเลียงสาร + การหายใจระดับเซลล์', type:'📖 อ่าน+โจทย์'},
+      {day:'ส', time:'4–6 ชม.', topic:'🔄 ทบทวน บท 1–3 + Mindmap + โจทย์รวม', type:'🔄 ทบทวน'},
+      {day:'อา', time:'4–6 ชม.', topic:'📝 ข้อสอบ บท 1–3 + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'บท 3 มี 92 หน้า ควรแบ่ง 2 วัน วางรากฐานเคมีให้แข็งเพราะทุกบทต่อจากนี้ใช้ความรู้นี้'},
+  { week:2, dateRange:'6–12 ก.ค. 69', focus:'🔥 พันธุศาสตร์ + DNA Technology (มากที่สุด!)', chapters:'บท 4–6', priority:'critical', totalQ:'12 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 4 โครโมโซม + Mitosis/Meiosis', type:'📖 อ่าน+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 5 กฎเมนเดล ข้อ 1–2 + Co-dominance + Linkage', type:'📖 อ่าน+โจทย์'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 5 Non-Mendelian + Pedigree + Sex-linked โจทย์เน้น', type:'✏️ โจทย์เข้ม'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 6 PCR + Gel Electrophoresis + DNA Cloning', type:'📖 อ่าน+จด'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 6 GMO + DNA Fingerprinting + การประยุกต์ใช้', type:'📖 อ่าน+โจทย์'},
+      {day:'ส', time:'5–6 ชม.', topic:'🔥 Deep Study บท 4–6 ทั้งหมด + Mindmap + โจทย์', type:'🔄 เข้มข้น'},
+      {day:'อา', time:'5–6 ชม.', topic:'📝 โจทย์พันธุศาสตร์ชุดเต็ม + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'12 ข้อ = มากที่สุดในข้อสอบ! เพิ่มเวลาโจทย์อีก 30 นาที/วัน บท 5 ต้องทำ Pedigree ให้คล่อง'},
+  { week:3, dateRange:'13–19 ก.ค. 69', focus:'วิวัฒนาการ + พืช ส.1', chapters:'บท 7–10', priority:'medium', totalQ:'~13 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 7 วิวัฒนาการ: ดาร์วิน + หลักฐาน + Natural Selection', type:'📖 อ่าน+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 7 กำเนิดสปีชีส์ + Hardy-Weinberg + โจทย์', type:'✏️ โจทย์'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 8 การสืบพันธุ์ของพืชดอก + วนรอบชีวิต', type:'📖 อ่าน+วาด'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 9 เนื้อเยื่อพืช (Meristem/Ground/Vascular)', type:'📖 ตาราง+จด'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 9 หน้าตัดราก/ลำต้น/ใบ + โจทย์', type:'📖 วาด+โจทย์'},
+      {day:'ส', time:'5–6 ชม.', topic:'บท 10 การลำเลียง (Xylem/Phloem) + ทบทวน บท 7–10', type:'🔄 ทบทวน'},
+      {day:'อา', time:'5–6 ชม.', topic:'📝 ข้อสอบ บท 7–10 + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'วาดหน้าตัดโครงสร้างราก/ลำต้น/ใบด้วยมือตัวเองจะจำได้นานกว่ามาก อย่าแค่อ่านผ่าน'},
+  { week:4, dateRange:'20–26 ก.ค. 69', focus:'พืช ส.2 + Mock ม.5 เล่ม 3', chapters:'บท 11–12', priority:'medium', totalQ:'~7 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 11 การสังเคราะห์แสง: Light Reaction + ETC (Z-scheme)', type:'📖 อ่าน+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 11 Calvin Cycle + ปัจจัยที่มีผล + โจทย์กราฟ', type:'✏️ โจทย์กราฟ'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 12 ฮอร์โมนพืช: Auxin, GA, Cytokinin, ABA, Ethylene', type:'📖 ตาราง+จด'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 12 Phototropism + Gravitropism + Photoperiodism', type:'✏️ โจทย์ทดลอง'},
+      {day:'ศ', time:'2–3 ชม.', topic:'ทบทวนพืชทั้งหมด บท 8–12 + Mindmap พืช', type:'🔄 สรุปรวม'},
+      {day:'ส', time:'5–6 ชม.', topic:'📝 Mock Test เนื้อหาพืชทั้งหมด + เฉลย', type:'📝 ทดสอบ'},
+      {day:'อา', time:'5–6 ชม.', topic:'ทบทวน Mock + วิเคราะห์จุดอ่อน ม.4–ม.5 เล่ม 3', type:'🔄 วิเคราะห์'},
+    ], tip:'บท 12 ออกทุกปี! Photoperiodism (Long/Short/Day-neutral) มักออกเป็นโจทย์ทดลองให้ตีความ'},
+  { week:5, dateRange:'27 ก.ค. – 2 ส.ค. 69', focus:'ระบบในร่างกาย ม.5', chapters:'บท 13–17', priority:'medium', totalQ:'~14 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 13 ย่อยอาหาร: เอนไซม์ + อวัยวะ + การดูดซึม', type:'📖 ตาราง+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 14 หายใจ: โครงสร้างทางเดิน + กลไก Ventilation', type:'📖 อ่าน+วาด'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 14 Gas Exchange + Hemoglobin + Bohr Effect + โจทย์', type:'✏️ โจทย์เน้น'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 15 หมุนเวียนเลือด: หัวใจ + หลอดเลือด + น้ำเหลือง', type:'📖 วาด+จด'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 16 ภูมิคุ้มกัน (Humoral/Cell-mediated) + บท 17 ขับถ่าย', type:'📖 อ่าน+ตาราง'},
+      {day:'ส', time:'5–6 ชม.', topic:'ทบทวนระบบร่างกาย ม.5 บท 13–17 + ตารางเปรียบเทียบ', type:'🔄 ทบทวน'},
+      {day:'อา', time:'5–6 ชม.', topic:'📝 ข้อสอบระบบร่างกาย ม.5 + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'บท 14 หายใจออก 4 ข้อ เน้น Ventilation mechanism (Inspiration/Expiration) และ Bohr Effect ใน Hb'},
+  { week:6, dateRange:'3–9 ส.ค. 69', focus:'⚡ ระบบ ม.6 (ประสาท + ต่อมไร้ท่อ + พฤติกรรม)', chapters:'บท 18–22', priority:'high', totalQ:'~18 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 18 ระบบประสาท: นิวรอน + Synapse + Action Potential', type:'📖 อ่าน+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 18 สมอง + ไขสันหลัง + อวัยวะรับความรู้สึก + โจทย์', type:'📖 ตาราง+โจทย์'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 19 การเคลื่อนที่สัตว์ต่างๆ + บท 20 ต่อมไร้ท่อ', type:'📖 อ่าน+สรุป'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 21 ระบบสืบพันธุ์ + วนรอบ + FSH/LH/Estrogen', type:'📖 วาด+จด'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 22 พฤติกรรม: Innate vs Learned + Imprinting + Conditioning', type:'📖 อ่าน+โจทย์'},
+      {day:'ส', time:'5–6 ชม.', topic:'ทบทวน บท 18–22 + Mindmap ระบบ ม.6 ทั้งหมด', type:'🔄 ทบทวน'},
+      {day:'อา', time:'5–6 ชม.', topic:'📝 ข้อสอบ บท 18–22 + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'บท 18 ประสาท (5ข้อ) + บท 22 พฤติกรรม (4ข้อ) = 9 ข้อ ลงทุนพิเศษ เน้น Action Potential และ Reflex Arc'},
+  { week:7, dateRange:'10–16 ส.ค. 69', focus:'⚡ อาณาจักรสิ่งมีชีวิต + ระบบนิเวศ (สำคัญสูง!)', chapters:'บท 23–25', priority:'high', totalQ:'18 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'บท 23 อาณาจักร: Monera + Protista + Fungi', type:'📖 ตาราง+จด'},
+      {day:'อ', time:'2–3 ชม.', topic:'บท 23 Plantae + Animalia: ลักษณะสำคัญ + วิวัฒนาการ', type:'📖 ตาราง+โจทย์'},
+      {day:'พ', time:'2–3 ชม.', topic:'บท 24 นิเวศ: Food Web + Energy Flow + Pyramid', type:'📖 อ่าน+วาด'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'บท 24 Biogeochemical Cycle + Succession + ประชากร', type:'📖 วัฏจักร+โจทย์'},
+      {day:'ศ', time:'2–3 ชม.', topic:'บท 25 มนุษย์กับสิ่งแวดล้อม + ปัญหาสิ่งแวดล้อม', type:'📖 อ่าน+สรุป'},
+      {day:'ส', time:'5–6 ชม.', topic:'🔥 Deep Study บท 23–25 + โจทย์ชุดเต็ม + ทบทวนเข้ม', type:'🔄 เข้มข้น'},
+      {day:'อา', time:'5–6 ชม.', topic:'📝 Mock Test ม.6 เล่ม 5–6 รวม + เฉลย + วิเคราะห์', type:'📝 ทดสอบ'},
+    ], tip:'ระบบนิเวศ 8ข้อ + อาณาจักร 7ข้อ = 15 ข้อ รองแค่พันธุศาสตร์! บท 23 มี 94 หน้า แบ่งเรียนให้ดี'},
+  { week:8, dateRange:'17–23 ส.ค. 69', focus:'ทบทวนรวมทุกเล่ม + Mock Test จริง', chapters:'บท 1–25 ทั้งหมด', priority:'review', totalQ:'100 ข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'ทบทวน ม.4: พันธุศาสตร์ + DNA เน้น Flashcard + โจทย์เก่า', type:'🔄 ทบทวน'},
+      {day:'อ', time:'2–3 ชม.', topic:'ทบทวน ม.4: สารชีวโมเลกุล + เซลล์ + วิวัฒนาการ', type:'🔄 ทบทวน'},
+      {day:'พ', time:'2–3 ชม.', topic:'ทบทวน ม.5: พืชทั้งหมด บท 8–12 (เน้นฮอร์โมน+สังเคราะห์แสง)', type:'🔄 ทบทวน'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'ทบทวน ม.5: ระบบร่างกาย บท 13–17', type:'🔄 ทบทวน'},
+      {day:'ศ', time:'2–3 ชม.', topic:'ทบทวน ม.6: ประสาท + นิเวศ + อาณาจักร เน้นเข้ม', type:'🔄 ทบทวน'},
+      {day:'ส', time:'6–8 ชม.', topic:'🎯 Mock Test 100 ข้อ ชุดที่ 1 — จับเวลา 2.5 ชม.', type:'📝 สอบจริง'},
+      {day:'อา', time:'5–6 ชม.', topic:'เฉลย Mock 1 + วิเคราะห์จุดอ่อน + วางแผน week สุดท้าย', type:'🔄 วิเคราะห์'},
+    ], tip:'ทำ Mock Test ในสภาพจริง: นั่งโต๊ะ จับเวลา 2.5 ชม. ไม่เปิดหนังสือ — นี่คือการซ้อมสอบที่ดีที่สุด'},
+  { week:9, dateRange:'24–30 ส.ค. 69', focus:'🎯 Final Sprint (7 วันสุดท้าย)', chapters:'เน้นจุดอ่อน + Priority', priority:'final', totalQ:'เก็บทุกข้อ',
+    daily:[
+      {day:'จ', time:'2–3 ชม.', topic:'แก้จุดอ่อนจาก Mock 1 เน้น 3 หัวข้อที่พลาดมากที่สุด', type:'🛠️ ซ่อมจุดอ่อน'},
+      {day:'อ', time:'2–3 ชม.', topic:'Quick Review: พันธุศาสตร์ + ระบบนิเวศ + ประสาท (Priority)', type:'⚡ รีวิวเร็ว'},
+      {day:'พ', time:'2–3 ชม.', topic:'🎯 Mock Test 100 ข้อ ชุดที่ 2 — จับเวลา 2.5 ชม.', type:'📝 สอบจริง'},
+      {day:'พฤ', time:'2–3 ชม.', topic:'เฉลย Mock 2 + ซ่อมจุดอ่อน + เติมเต็มที่ยังขาด', type:'🛠️ ซ่อม'},
+      {day:'ศ', time:'2–3 ชม.', topic:'ทำ Cheat Sheet: สูตร + หลักการสำคัญ ทุกบทในหนึ่งหน้า', type:'📋 สรุปสุดท้าย'},
+      {day:'ส', time:'2–3 ชม.', topic:'อ่านสรุปเบาๆ + พักผ่อนให้เพียงพอ + เตรียมร่างกาย', type:'😴 พักสมอง'},
+      {day:'อา', time:'—',      topic:'🎉 วันสอบ สอวน. ชีววิทยา ค่าย 1 — โชคดีนะ! 🍀', type:'🎯 สอบ!'},
+    ], tip:'7 วันสุดท้าย ห้ามอ่านของใหม่! เน้นซ่อมจุดอ่อนและพักผ่อน ร่างกายพร้อม = สมองพร้อม'},
+];
+
+const TYPE_BG = {
+  '📖':'#DBEAFE','✏️':'#FEF9C3','🔄':'#EDE9FE',
+  '📝':'#FCE7F3','🛠️':'#FEF3C7','⚡':'#FFF7ED',
+  '📋':'#D1FAE5','😴':'#F0F9FF','🎯':'#D1FAE5',
+};
+function getTypeBg(t) { const e=[...t][0]; return TYPE_BG[e]||'#F3F4F6'; }
+function getQColor(q) {
+  if(q>=7) return {bg:'#FEE2E2',text:'#DC2626',border:'#FCA5A5'};
+  if(q>=5) return {bg:'#FFEDD5',text:'#EA580C',border:'#FDBA74'};
+  if(q>=3) return {bg:'#FEFCE8',text:'#CA8A04',border:'#FDE68A'};
+  return {bg:'#F0FDF4',text:'#16A34A',border:'#BBF7D0'};
+}
+
+// ===== CONTENT DATA =====
+const CONTENT_DATA = [
+  { grade:'ม.4/เล่ม 1', color:'#EFF6FF', accent:'#1D4ED8', chapters:[
+    {ch:1,title:'การศึกษาชีววิทยา',pages:60},
+    {ch:2,title:'เคมีที่เป็นพื้นฐานของสิ่งมีชีวิต',pages:76},
+    {ch:3,title:'เซลล์และการทำงานของเซลล์',pages:92},
+  ]},
+  { grade:'ม.4/เล่ม 2', color:'#FFF7ED', accent:'#C2410C', chapters:[
+    {ch:4,title:'โครโมโซมและสารพันธุกรรม',pages:54},
+    {ch:5,title:'การถ่ายทอดลักษณะทางพันธุกรรม',pages:58},
+    {ch:6,title:'เทคโนโลยีทางดีเอ็นเอ',pages:50},
+    {ch:7,title:'วิวัฒนาการ',pages:54},
+  ]},
+  { grade:'ม.5/เล่ม 3', color:'#F0FDF4', accent:'#15803D', chapters:[
+    {ch:8,title:'การสืบพันธุ์ของพืชดอก',pages:36},
+    {ch:9,title:'โครงสร้างและการเจริญเติบโตของพืชดอก',pages:58},
+    {ch:10,title:'การลำเลียงของพืช',pages:38},
+    {ch:11,title:'การสังเคราะห์ด้วยแสง',pages:50},
+    {ch:12,title:'การควบคุมการเจริญเติบโตและการตอบสนองของพืช',pages:43},
+  ]},
+  { grade:'ม.5/เล่ม 4', color:'#FDF4FF', accent:'#9333EA', chapters:[
+    {ch:13,title:'ระบบย่อยอาหาร',pages:42},
+    {ch:14,title:'ระบบหายใจ',pages:42},
+    {ch:15,title:'ระบบหมุนเวียนเลือดและระบบน้ำเหลือง',pages:46},
+    {ch:16,title:'ระบบภูมิคุ้มกัน',pages:32},
+    {ch:17,title:'ระบบขับถ่าย',pages:30},
+  ]},
+  { grade:'ม.6/เล่ม 5', color:'#FFFBEB', accent:'#B45309', chapters:[
+    {ch:18,title:'ระบบประสาทและอวัยวะรับความรู้สึก',pages:68},
+    {ch:19,title:'การเคลื่อนที่ของสิ่งมีชีวิต',pages:32},
+    {ch:20,title:'ระบบต่อมไร้ท่อ',pages:42},
+    {ch:21,title:'ระบบสืบพันธุ์และการเจริญเติบโต',pages:48},
+    {ch:22,title:'พฤติกรรมของสัตว์',pages:40},
+  ]},
+  { grade:'ม.6/เล่ม 6', color:'#F0FDFA', accent:'#0F766E', chapters:[
+    {ch:23,title:'ความหลากหลายทางชีวภาพ',pages:94},
+    {ch:24,title:'ระบบนิเวศและประชากร',pages:72},
+    {ch:25,title:'มนุษย์กับความยั่งยืนของทรัพยากรธรรมชาติและสิ่งแวดล้อม',pages:68},
+  ]},
+];
+
+// ===== SPARKLE SPAWNER =====
+function spawnSparkles(emojis=['⭐','🌟','✨','💫','🎉']) {
+  for(let i=0;i<8;i++){
+    const el = document.createElement('div');
+    el.className = 'sparkle';
+    el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    el.style.left = (Math.random()*window.innerWidth)+'px';
+    el.style.top  = (Math.random()*window.innerHeight*0.6+100)+'px';
+    el.style.animationDelay = (Math.random()*0.5)+'s';
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(), 1200);
+  }
+}
+
+// ===== COUNTDOWN =====
+function Countdown() {
+  const [status, setStatus] = useState(getStudyStatus());
+  useEffect(()=>{
+    const now = new Date();
+    const ms = new Date(now.getFullYear(),now.getMonth(),now.getDate()+1) - now;
+    const t = setTimeout(()=>setStatus(getStudyStatus()), ms);
+    return ()=>clearTimeout(t);
+  },[]);
+  const today = new Date();
+  const todayStr = thaiDate(today);
+  if(status.phase==='before') return React.createElement('div',{style:{background:'rgba(255,255,255,0.14)',borderRadius:'12px',padding:'14px 16px',marginTop:'14px'}},
+    React.createElement('div',{style:{fontSize:'11px',opacity:0.75,marginBottom:'6px'}},'📅 วันนี้: ',todayStr),
+    React.createElement('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',flexWrap:'wrap',gap:'8px'}},
+      React.createElement('div',null,
+        React.createElement('div',{style:{fontSize:'13px',opacity:0.85}},'เริ่มอ่านหนังสืออีก'),
+        React.createElement('div',{style:{display:'flex',alignItems:'baseline',gap:'6px'}},
+          React.createElement('span',{style:{fontSize:'42px',fontWeight:'900',lineHeight:1}},status.daysUntilStart),
+          React.createElement('span',{style:{fontSize:'16px',fontWeight:'600'}},'วัน')),
+        React.createElement('div',{style:{fontSize:'12px',opacity:0.75,marginTop:'2px'}},'เริ่ม 29 มิถุนายน 2569')),
+      React.createElement('div',{style:{background:'rgba(255,255,255,0.15)',borderRadius:'10px',padding:'10px 16px',textAlign:'center'}},
+        React.createElement('div',{style:{fontSize:'11px',opacity:0.75}},'เส้นตาย'),
+        React.createElement('div',{style:{fontSize:'14px',fontWeight:'700'}},'30 ส.ค. 2569'),
+        React.createElement('div',{style:{fontSize:'11px',opacity:0.75}},'วันสอบ'))));
+  if(status.phase==='after') return React.createElement('div',{style:{background:'rgba(255,255,255,0.14)',borderRadius:'12px',padding:'14px 16px',marginTop:'14px',textAlign:'center'}},
+    React.createElement('div',{style:{fontSize:'28px',marginBottom:'4px'}},'🎉'),
+    React.createElement('div',{style:{fontSize:'16px',fontWeight:'700'}},'หมดช่วงเตรียมสอบแล้ว'),
+    React.createElement('div',{style:{fontSize:'12px',opacity:0.75,marginTop:'4px'}},'ขอให้สอบผ่านเข้าค่าย 1 นะ!'));
+  const { dayNumber, daysLeft, totalDays, pct, weekIdx } = status;
+  return React.createElement('div',{style:{background:'rgba(255,255,255,0.14)',borderRadius:'12px',padding:'14px 16px',marginTop:'14px'}},
+    React.createElement('div',{style:{fontSize:'11px',opacity:0.75,marginBottom:'8px'}},'📅 วันนี้: ',todayStr),
+    React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'8px',marginBottom:'10px'}},
+      React.createElement('div',{style:{textAlign:'center'}},
+        React.createElement('div',{style:{fontSize:'32px',fontWeight:'900',lineHeight:1,color:'white'}},dayNumber),
+        React.createElement('div',{style:{fontSize:'11px',opacity:0.75}},'วันที่เรียน'),
+        React.createElement('div',{style:{fontSize:'10px',opacity:0.6}},'จาก ',totalDays,' วัน')),
+      React.createElement('div',{style:{textAlign:'center'}},
+        React.createElement('div',{style:{fontSize:'32px',fontWeight:'900',lineHeight:1,color:'white'}},daysLeft),
+        React.createElement('div',{style:{fontSize:'11px',opacity:0.75}},'วันที่เหลือ'),
+        React.createElement('div',{style:{fontSize:'10px',opacity:0.6}},'ถึง 30 ส.ค.')),
+      React.createElement('div',{style:{textAlign:'center'}},
+        React.createElement('div',{style:{fontSize:'32px',fontWeight:'900',lineHeight:1,color:'white'}},'ส.',weekIdx+1),
+        React.createElement('div',{style:{fontSize:'11px',opacity:0.75}},'สัปดาห์ปัจจุบัน'),
+        React.createElement('div',{style:{fontSize:'10px',opacity:0.6}},WEEKS[weekIdx]?.dateRange))),
+    React.createElement('div',null,
+      React.createElement('div',{style:{display:'flex',justifyContent:'space-between',fontSize:'10px',opacity:0.7,marginBottom:'4px'}},
+        React.createElement('span',null,'29 มิ.ย.'),
+        React.createElement('span',{style:{fontWeight:'700'}},pct,'%'),
+        React.createElement('span',null,'30 ส.ค.')),
+      React.createElement('div',{style:{background:'rgba(255,255,255,0.2)',borderRadius:'6px',height:'10px',overflow:'hidden'}},
+        React.createElement('div',{className:'progress-wave',style:{width:`${pct}%`,height:'100%',borderRadius:'6px',transition:'width 1s ease',opacity:0.9}}))));
+}
+
+// ===== CHAPTER TABLE =====
+function ChapterTable() {
+  const sorted=[...CHAPTERS].sort((a,b)=>b.q-a.q);
+  return React.createElement('div',{style:{overflowX:'auto'}},
+    React.createElement('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:'13px'}},
+      React.createElement('thead',null,
+        React.createElement('tr',{style:{background:'#14532D',color:'white'}},['บท','เนื้อหา','ชั้น','ข้อสอบ','หน้า','สัปดาห์'].map(h=>
+          React.createElement('th',{key:h,style:{padding:'8px',textAlign:h==='เนื้อหา'?'left':'center',whiteSpace:'nowrap'}},h)))),
+      React.createElement('tbody',null,sorted.map((c,i)=>{
+        const qc=getQColor(c.q);
+        return React.createElement('tr',{key:c.ch,style:{background:i%2===0?'#F9FAFB':'white',borderBottom:'1px solid #E5E7EB'}},
+          React.createElement('td',{style:{padding:'7px 8px',fontWeight:'700',color:'#374151',textAlign:'center'}},c.ch),
+          React.createElement('td',{style:{padding:'7px 8px',color:'#1F2937'}},c.title),
+          React.createElement('td',{style:{padding:'7px 8px',textAlign:'center',color:'#6B7280'}},c.grade),
+          React.createElement('td',{style:{padding:'7px 8px',textAlign:'center'}},
+            React.createElement('span',{style:{background:qc.bg,color:qc.text,border:`1px solid ${qc.border}`,borderRadius:'12px',padding:'2px 8px',fontWeight:'700',fontSize:'12px'}},c.q)),
+          React.createElement('td',{style:{padding:'7px 8px',textAlign:'center',color:'#6B7280'}},c.pages),
+          React.createElement('td',{style:{padding:'7px 8px',textAlign:'center'}},
+            React.createElement('span',{style:{background:'#ECFDF5',color:'#047857',borderRadius:'10px',padding:'2px 8px',fontSize:'12px',fontWeight:'600'}},'ส.',c.week)));
+      }))),
+    React.createElement('p',{style:{fontSize:'11px',color:'#9CA3AF',marginTop:'6px',textAlign:'right'}},'*จำนวนข้อโดยประมาณจากแนวข้อสอบ'));
+}
+
+// ===== CONTENT LIST =====
+function ContentList() {
+  const totalPages=CONTENT_DATA.reduce((s,g)=>s+g.chapters.reduce((ss,c)=>ss+c.pages,0),0);
+  const totalCh=CONTENT_DATA.reduce((s,g)=>s+g.chapters.length,0);
+  return React.createElement('div',null,
+    React.createElement('div',{style:{background:'white',borderRadius:'14px',padding:'14px 16px',marginBottom:'10px',boxShadow:'0 1px 8px rgba(0,0,0,0.06)'}},
+      React.createElement('h2',{style:{fontSize:'14px',fontWeight:'800',color:'#14532D',margin:'0 0 3px 0'}},'หนังสือเรียนรายวิชาเพิ่มเติมวิทยาศาสตร์ สสวท.'),
+      React.createElement('p',{style:{fontSize:'11px',color:'#6B7280',margin:'0 0 10px 0'}},'วิชาชีววิทยา · สอวน. ค่าย 1 ปีการศึกษา 2569'),
+      React.createElement('div',{style:{display:'flex',gap:'8px'}},
+        React.createElement('div',{style:{background:'#F0FDF4',borderRadius:'8px',padding:'8px 0',textAlign:'center',flex:1}},
+          React.createElement('div',{style:{fontSize:'20px',fontWeight:'800',color:'#14532D'}},totalCh),
+          React.createElement('div',{style:{fontSize:'10px',color:'#6B7280'}},'บท')),
+        React.createElement('div',{style:{background:'#EFF6FF',borderRadius:'8px',padding:'8px 0',textAlign:'center',flex:1}},
+          React.createElement('div',{style:{fontSize:'20px',fontWeight:'800',color:'#1D4ED8'}},totalPages),
+          React.createElement('div',{style:{fontSize:'10px',color:'#6B7280'}},'หน้ารวม')),
+        React.createElement('div',{style:{background:'#FFF7ED',borderRadius:'8px',padding:'8px 0',textAlign:'center',flex:1}},
+          React.createElement('div',{style:{fontSize:'20px',fontWeight:'800',color:'#C2410C'}},'6'),
+          React.createElement('div',{style:{fontSize:'10px',color:'#6B7280'}},'เล่ม')))),
+    ...CONTENT_DATA.map(group=>
+      React.createElement('div',{key:group.grade,style:{background:'white',borderRadius:'12px',marginBottom:'8px',overflow:'hidden',boxShadow:'0 1px 6px rgba(0,0,0,0.05)'}},
+        React.createElement('div',{style:{background:group.accent,padding:'9px 14px',display:'flex',justifyContent:'space-between',alignItems:'center'}},
+          React.createElement('span',{style:{color:'white',fontWeight:'800',fontSize:'13px'}},group.grade),
+          React.createElement('span',{style:{background:'rgba(255,255,255,0.2)',color:'white',borderRadius:'12px',padding:'2px 8px',fontSize:'11px',fontWeight:'600'}},
+            group.chapters.length+' บท · '+group.chapters.reduce((s,c)=>s+c.pages,0)+' น.')),
+        React.createElement('div',null,
+          ...group.chapters.map((c,ci)=>
+            React.createElement('div',{key:c.ch,style:{display:'flex',alignItems:'center',gap:'10px',padding:'9px 14px',borderBottom:ci<group.chapters.length-1?'1px solid #F3F4F6':'none',background:ci%2===0?group.color:'white'}},
+              React.createElement('div',{style:{width:'26px',height:'26px',borderRadius:'7px',background:group.accent,color:'white',fontWeight:'800',fontSize:'11px',display:'flex',alignItems:'center',justifyContent:'center',flexShrink:0}},c.ch),
+              React.createElement('div',{style:{flex:1,fontSize:'13px',fontWeight:'500',color:'#1F2937',lineHeight:1.4}},c.title),
+              React.createElement('div',{style:{fontSize:'11px',color:'#9CA3AF',flexShrink:0,fontWeight:'600',background:'#F9FAFB',borderRadius:'6px',padding:'2px 6px'}},c.pages+' น.')))))));
+}
+
+// ===== STUDY TIMER PAGE =====
+const PRESET_SESSIONS = [
+  {label:'อ่านเร็ว', mins:25, emoji:'⚡', color:'#EA580C'},
+  {label:'โพโมโดโร', mins:45, emoji:'🍅', color:'#DC2626'},
+  {label:'อ่านยาว', mins:90, emoji:'📚', color:'#7C3AED'},
+  {label:'สอบจริง', mins:150, emoji:'🎯', color:'#14532D'},
+];
+
+function StudyTimer() {
+  const [duration, setDuration]   = useState(25*60);
+  const [timeLeft, setTimeLeft]   = useState(25*60);
+  const [running, setRunning]     = useState(false);
+  const [done, setDone]           = useState(false);
+  const [sessions, setSessions]   = useState(0);
+  const [totalMins, setTotalMins] = useState(0);
+  const [customMins, setCustomMins]= useState('');
+  const [selectedPreset, setSelectedPreset]= useState(0);
+  const [btnClass, setBtnClass]   = useState('');
+  const [badgeClass, setBadgeClass]= useState('');
+  const intervalRef = useRef(null);
+  const startTimeRef= useRef(null);
+  const elapsedRef  = useRef(0);
+
+  const pct = duration>0 ? ((duration-timeLeft)/duration)*100 : 0;
+  const mins = Math.floor(timeLeft/60);
+  const secs = timeLeft%60;
+
+  useEffect(()=>{
+    if(running){
+      startTimeRef.current = Date.now();
+      intervalRef.current  = setInterval(()=>{
+        const elapsed = Math.floor((Date.now()-startTimeRef.current)/1000)+elapsedRef.current;
+        const left = Math.max(0, duration - elapsed);
+        setTimeLeft(left);
+        if(left===0){
+          clearInterval(intervalRef.current);
+          setRunning(false);
+          setDone(true);
+          setSessions(s=>s+1);
+          setTotalMins(m=>m+Math.round(duration/60));
+          setBadgeClass('badge-bounce');
+          setTimeout(()=>setBadgeClass(''),600);
+          spawnSparkles(['⭐','🧬','💚','🌟','🎉','✨']);
+        }
+      },250);
+    } else {
+      if(intervalRef.current) {
+        elapsedRef.current = duration - timeLeft;
+        clearInterval(intervalRef.current);
+      }
+    }
+    return ()=>clearInterval(intervalRef.current);
+  },[running]);
+
+  const handleStartStop = ()=>{
+    setBtnClass('btn-press');
+    setTimeout(()=>setBtnClass(''),200);
+    if(done){ reset(); return; }
+    if(!running) elapsedRef.current = duration - timeLeft;
+    setRunning(r=>!r);
+  };
+
+  const reset=()=>{ setRunning(false); setTimeLeft(duration); elapsedRef.current=0; setDone(false); };
+
+  const selectPreset=(i)=>{
+    if(running) return;
+    setSelectedPreset(i);
+    const d=PRESET_SESSIONS[i].mins*60;
+    setDuration(d); setTimeLeft(d); elapsedRef.current=0; setDone(false);
+  };
+
+  const applyCustom=()=>{
+    const m=parseInt(customMins);
+    if(!m||m<1||m>300) return;
+    if(running) return;
+    const d=m*60;
+    setDuration(d); setTimeLeft(d); elapsedRef.current=0; setDone(false); setSelectedPreset(-1);
+  };
+
+  const circumference = 2*Math.PI*90;
+  const strokeDash    = circumference*(1 - pct/100);
+  const preset = PRESET_SESSIONS[selectedPreset];
+  const ringColor = done ? '#22C55E' : (preset ? preset.color : '#14532D');
+
+  return React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:'14px'}},
+
+    // Stats bar
+    React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'10px'}},
+      React.createElement('div',{style:{background:'white',borderRadius:'12px',padding:'12px',textAlign:'center',boxShadow:'0 1px 6px rgba(0,0,0,0.06)'}},
+        React.createElement('div',{className:badgeClass,style:{fontSize:'26px',fontWeight:'900',color:'#14532D',lineHeight:1}},sessions),
+        React.createElement('div',{style:{fontSize:'11px',color:'#6B7280',marginTop:'2px'}},'sessions วันนี้')),
+      React.createElement('div',{style:{background:'white',borderRadius:'12px',padding:'12px',textAlign:'center',boxShadow:'0 1px 6px rgba(0,0,0,0.06)'}},
+        React.createElement('div',{style:{fontSize:'26px',fontWeight:'900',color:'#7C3AED',lineHeight:1}},totalMins),
+        React.createElement('div',{style:{fontSize:'11px',color:'#6B7280',marginTop:'2px'}},'นาทีสะสม'))),
+
+    // Timer ring
+    React.createElement('div',{style:{background:'white',borderRadius:'20px',padding:'24px 16px',boxShadow:'0 2px 16px rgba(0,0,0,0.08)',display:'flex',flexDirection:'column',alignItems:'center',gap:'16px'}},
+
+      // Presets
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'6px',width:'100%'}},
+        PRESET_SESSIONS.map((p,i)=>React.createElement('button',{
+          key:i,
+          onClick:()=>selectPreset(i),
+          style:{padding:'8px 4px',borderRadius:'10px',border:'none',cursor:running?'not-allowed':'pointer',
+            background:selectedPreset===i?p.color:'#F3F4F6',
+            color:selectedPreset===i?'white':'#374151',
+            fontWeight:'700',fontSize:'11px',fontFamily:'inherit',
+            transition:'all 0.18s',
+            opacity:running?0.5:1}},
+          React.createElement('div',{style:{fontSize:'16px',marginBottom:'2px'}},p.emoji),
+          React.createElement('div',null,p.label),
+          React.createElement('div',{style:{fontSize:'10px',opacity:0.8}},p.mins+' น.')))),
+
+      // SVG ring
+      React.createElement('div',{style:{position:'relative',width:'220px',height:'220px'}},
+        React.createElement('svg',{width:'220',height:'220',style:{transform:'rotate(-90deg)'}},
+          React.createElement('circle',{cx:'110',cy:'110',r:'90',fill:'none',stroke:'#F0FDF4',strokeWidth:'14'}),
+          React.createElement('circle',{cx:'110',cy:'110',r:'90',fill:'none',
+            stroke: ringColor,
+            strokeWidth:'14',
+            strokeDasharray:circumference,
+            strokeDashoffset:strokeDash,
+            strokeLinecap:'round',
+            style:{transition:'stroke-dashoffset 0.5s ease, stroke 0.3s ease'}})),
+        React.createElement('div',{style:{position:'absolute',inset:0,display:'flex',flexDirection:'column',alignItems:'center',justifyContent:'center'}},
+          done
+            ? React.createElement('div',{style:{textAlign:'center'}},
+                React.createElement('div',{style:{fontSize:'42px',lineHeight:1}},'🎉'),
+                React.createElement('div',{style:{fontSize:'16px',fontWeight:'800',color:'#16A34A',marginTop:'4px'}},'เสร็จแล้ว!'),
+                React.createElement('div',{style:{fontSize:'12px',color:'#6B7280',marginTop:'2px'}},'ยอดเยี่ยมมาก'))
+            : React.createElement('div',{style:{textAlign:'center'}},
+                React.createElement('div',{className:'count-up',key:mins+':'+secs,style:{fontSize:'48px',fontWeight:'900',color:'#14532D',lineHeight:1,fontVariantNumeric:'tabular-nums'}},
+                  String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0')),
+                React.createElement('div',{style:{fontSize:'12px',color:'#9CA3AF',marginTop:'4px'}},
+                  running ? React.createElement('span',{className:'dna-spin'},'🧬') : '⏱️',
+                  ' ',running?'กำลังอ่าน...':'หยุดชั่วคราว')))),
+
+      // Main button
+      React.createElement('button',{
+        className:[btnClass, running?'timer-running':'', done?'timer-done':''].filter(Boolean).join(' '),
+        onClick:handleStartStop,
+        style:{padding:'14px 40px',borderRadius:'16px',border:'none',cursor:'pointer',
+          fontFamily:'inherit',fontWeight:'800',fontSize:'16px',
+          background:done?'#16A34A':(running?'#DC2626':'#14532D'),color:'white',
+          transition:'background 0.3s',minWidth:'160px'}},
+        done?'🔁 เริ่มใหม่':(running?'⏸ หยุด':'▶ เริ่มจับเวลา')),
+
+      // Custom input
+      React.createElement('div',{style:{display:'flex',gap:'8px',width:'100%',alignItems:'center'}},
+        React.createElement('div',{style:{fontSize:'12px',color:'#9CA3AF',flexShrink:0}},'ตั้งเอง:'),
+        React.createElement('input',{
+          type:'number',min:'1',max:'300',
+          value:customMins,
+          onChange:e=>setCustomMins(e.target.value),
+          placeholder:'นาที',
+          style:{flex:1,padding:'8px 10px',borderRadius:'8px',border:'1px solid #E5E7EB',fontSize:'13px',fontFamily:'inherit'}}),
+        React.createElement('button',{
+          onClick:applyCustom,
+          style:{padding:'8px 14px',borderRadius:'8px',border:'none',background:'#14532D',color:'white',
+            fontWeight:'700',fontSize:'12px',fontFamily:'inherit',cursor:'pointer'}},'ตั้ง')),
+
+      // Reset
+      !done && React.createElement('button',{
+        onClick:reset,
+        style:{padding:'6px 20px',borderRadius:'8px',border:'1px solid #E5E7EB',background:'white',
+          color:'#6B7280',fontFamily:'inherit',fontSize:'12px',fontWeight:'600',cursor:'pointer'}},'↺ รีเซ็ต')),
+
+    // Motivation quote
+    React.createElement('div',{style:{background:'linear-gradient(135deg,#052e16,#14532d)',borderRadius:'14px',padding:'14px 16px',color:'white',textAlign:'center'}},
+      React.createElement('div',{style:{fontSize:'16px',marginBottom:'6px'}},'🧬'),
+      React.createElement('div',{style:{fontSize:'13px',fontWeight:'600',lineHeight:1.6}},'ทุกนาทีที่อ่านหนังสือวันนี้'),
+      React.createElement('div',{style:{fontSize:'12px',opacity:0.8,marginTop:'2px'}},'คือคะแนนที่เพิ่มขึ้นในวันสอบ 💪')));
+}
+
+// ===== MAIN COMPONENT =====
+function StudySchedule() {
+  const initStatus = getStudyStatus();
+  const initWeek   = initStatus.phase==='during' ? initStatus.weekIdx : 0;
+  const [activeWeek, setActiveWeek] = useState(initWeek);
+  const [tab, setTab]       = useState('schedule');
+  const [slideDir, setSlideDir]   = useState('right');
+  const [weekDir, setWeekDir]     = useState('right');
+  const [animKey, setAnimKey]     = useState(0);
+  const [tabKey, setTabKey]       = useState(0);
+  const [weekBtnClass, setWeekBtnClass] = useState({prev:'',next:''});
+
+  const TAB_ORDER = ['schedule','chapters','content','timer'];
+
+  const changeWeek=(newIdx)=>{
+    const dir = newIdx>activeWeek?'right':'left';
+    setWeekDir(dir);
+    setActiveWeek(newIdx);
+    setAnimKey(k=>k+1);
+  };
+
+  const changeTab=(newTab)=>{
+    const curIdx = TAB_ORDER.indexOf(tab);
+    const newIdx = TAB_ORDER.indexOf(newTab);
+    setSlideDir(newIdx>curIdx?'right':'left');
+    setTab(newTab);
+    setTabKey(k=>k+1);
+  };
+
+  const handleWeekBtn=(dir, newIdx)=>{
+    if(newIdx<0||newIdx>=WEEKS.length) return;
+    const key=dir==='prev'?'prev':'next';
+    setWeekBtnClass(b=>({...b,[key]:'btn-press'}));
+    setTimeout(()=>setWeekBtnClass(b=>({...b,[key]:''})),200);
+    changeWeek(newIdx);
+  };
+
+  const week = WEEKS[activeWeek];
+  const pc   = PC[week.priority];
+  const slideClass = slideDir==='right'?'slide-in-right':'slide-in-left';
+  const weekSlideClass = weekDir==='right'?'slide-in-right':'slide-in-left';
+
+  return React.createElement('div',{style:{fontFamily:"'Sarabun','Segoe UI',sans-serif",background:'#F0FDF4',minHeight:'100vh',padding:'14px',maxWidth:'880px',margin:'0 auto'}},
+
+    // Header
+    React.createElement('div',{style:{background:'linear-gradient(135deg,#052e16 0%,#14532d 60%,#166534 100%)',borderRadius:'16px',padding:'20px',marginBottom:'14px',color:'white'}},
+      React.createElement('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'4px'}},
+        React.createElement('span',{style:{fontSize:'26px'}},'🧬'),
+        React.createElement('div',null,
+          React.createElement('h1',{style:{fontSize:'17px',fontWeight:'800',margin:0}},'ตารางอ่านหนังสือ สอวน. ชีววิทยา ค่าย 1'),
+          React.createElement('p',{style:{opacity:0.75,margin:0,fontSize:'12px'}},'29 มิถุนายน – 30 สิงหาคม 2569 · 9 สัปดาห์ · เน้นบทออกข้อสอบมาก'))),
+      React.createElement('div',{style:{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'8px',marginTop:'14px'}},
+        [{n:'63',l:'วัน'},{n:'25',l:'บท'},{n:'100',l:'ข้อสอบ'},{n:'9',l:'สัปดาห์'}].map(s=>
+          React.createElement('div',{key:s.l,style:{background:'rgba(255,255,255,0.12)',borderRadius:'10px',padding:'10px 4px',textAlign:'center'}},
+            React.createElement('div',{style:{fontSize:'22px',fontWeight:'800',lineHeight:1}},s.n),
+            React.createElement('div',{style:{fontSize:'11px',opacity:0.75,marginTop:'2px'}},s.l)))),
+      React.createElement(Countdown,null),
+      React.createElement('div',{style:{marginTop:'12px',display:'flex',flexWrap:'wrap',gap:'5px'}},
+        [{c:'#DC2626',l:'🔥 สำคัญที่สุด'},{c:'#EA580C',l:'⚡ สำคัญสูง'},{c:'#CA8A04',l:'📚 ปานกลาง'},{c:'#7C3AED',l:'🔄 ทบทวน'},{c:'#16A34A',l:'🎯 Final'}]
+        .map(p=>React.createElement('div',{key:p.l,style:{display:'flex',alignItems:'center',gap:'4px',background:'rgba(255,255,255,0.1)',borderRadius:'20px',padding:'3px 8px'}},
+          React.createElement('div',{style:{width:'7px',height:'7px',borderRadius:'50%',background:p.c}}),
+          React.createElement('span',{style:{fontSize:'11px',opacity:0.9}},p.l))))),
+
+    // Tabs
+    React.createElement('div',{style:{display:'flex',gap:'6px',marginBottom:'14px'}},
+      [['schedule','📅 ตาราง'],['chapters','📊 ลำดับ'],['content','📖 เนื้อหา'],['timer','⏱ จับเวลา']].map(([key,label])=>
+        React.createElement('button',{key,onClick:()=>changeTab(key),style:{
+          flex:1,padding:'9px 4px',borderRadius:'12px',border:'none',cursor:'pointer',
+          fontWeight:'700',fontSize:'12px',fontFamily:'inherit',
+          background:tab===key?'#14532D':'white',
+          color:tab===key?'white':'#374151',
+          boxShadow:tab===key?'0 2px 8px rgba(20,83,45,0.35)':'0 1px 4px rgba(0,0,0,0.08)',
+          transition:'all 0.2s',
+          transform:tab===key?'translateY(-1px)':'translateY(0)',
+        }},label))),
+
+    // Tab content with slide
+    React.createElement('div',{key:tabKey,className:slideClass,style:{overflow:'hidden'}},
+
+      tab==='timer' && React.createElement(StudyTimer,null),
+
+      tab==='content' && React.createElement(ContentList,null),
+
+      tab==='chapters' && React.createElement('div',{style:{background:'white',borderRadius:'14px',padding:'16px',boxShadow:'0 1px 8px rgba(0,0,0,0.06)'}},
+        React.createElement('h2',{style:{fontSize:'15px',fontWeight:'700',color:'#14532D',marginTop:0,marginBottom:'12px'}},'📊 ลำดับความสำคัญบท (เรียงตามจำนวนข้อสอบ)'),
+        React.createElement(ChapterTable,null)),
+
+      tab==='schedule' && React.createElement('div',null,
+        // Week pills
+        React.createElement('div',{style:{display:'flex',gap:'5px',overflowX:'auto',paddingBottom:'4px',marginBottom:'12px'}},
+          WEEKS.map((w,i)=>{
+            const wpc=PC[w.priority];
+            const isA=i===activeWeek;
+            const curStatus=getStudyStatus();
+            const isCur=curStatus.phase==='during' && curStatus.weekIdx===i;
+            return React.createElement('button',{key:i,onClick:()=>changeWeek(i),style:{
+              flexShrink:0,padding:'5px 11px',borderRadius:'20px',cursor:'pointer',
+              border:isCur?`2px solid ${wpc.accent}`:`2px solid ${isA?wpc.accent:'#E5E7EB'}`,
+              background:isA?wpc.accent:(isCur?wpc.bg:'white'),
+              color:isA?'white':'#374151',
+              fontWeight:isA?'700':'500',fontSize:'12px',fontFamily:'inherit',
+              transition:'all 0.2s',position:'relative',
+            }},
+            isCur&&!isA&&React.createElement('span',{style:{position:'absolute',top:'-3px',right:'-3px',width:'8px',height:'8px',background:'#22C55E',borderRadius:'50%',border:'1.5px solid white'}}),
+            'ส.',w.week)})),
+
+        // Week card with slide
+        React.createElement('div',{key:animKey,className:weekSlideClass,style:{background:pc.bg,border:`2px solid ${pc.border}`,borderRadius:'16px',overflow:'hidden',boxShadow:'0 2px 12px rgba(0,0,0,0.06)'}},
+          React.createElement('div',{style:{background:pc.accent,padding:'14px 16px',color:'white'}},
+            React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}},
+              React.createElement('div',{style:{flex:1,minWidth:0,marginRight:'10px'}},
+                React.createElement('div',{style:{fontSize:'11px',opacity:0.8,marginBottom:'2px',fontWeight:'600',textTransform:'uppercase',letterSpacing:'0.4px'}},'สัปดาห์ที่ ',week.week,' · ',week.dateRange),
+                React.createElement('h2',{style:{fontSize:'15px',fontWeight:'800',margin:0,lineHeight:1.3}},week.focus),
+                React.createElement('div',{style:{fontSize:'12px',opacity:0.85,marginTop:'3px'}},week.chapters)),
+              React.createElement('div',{style:{background:'rgba(255,255,255,0.22)',borderRadius:'12px',padding:'6px 12px',textAlign:'center',flexShrink:0}},
+                React.createElement('div',{style:{fontSize:'16px',fontWeight:'800',lineHeight:1}},week.totalQ),
+                React.createElement('div',{style:{fontSize:'10px',opacity:0.8,marginTop:'2px'}},'ข้อสอบ')))),
+
+          React.createElement('div',{style:{padding:'12px',display:'flex',flexDirection:'column',gap:'6px'}},
+            week.daily.map((d,i)=>{
+              const isWeekend=d.day==='ส'||d.day==='อา';
+              const isExamDay=d.day==='อา'&&week.week===9;
+              return React.createElement('div',{key:i,style:{
+                display:'flex',alignItems:'flex-start',gap:'10px',
+                background:isExamDay?'#FEF9C3':'white',
+                borderRadius:'10px',padding:'9px 11px',
+                border:isExamDay?'2px solid #F59E0B':isWeekend?`2px solid ${pc.border}`:'2px solid transparent',
+                boxShadow:'0 1px 4px rgba(0,0,0,0.04)',
+              }},
+              React.createElement('div',{style:{
+                width:'30px',height:'30px',borderRadius:'8px',flexShrink:0,
+                background:isExamDay?'#F59E0B':isWeekend?pc.accent:'#F3F4F6',
+                color:isWeekend||isExamDay?'white':'#374151',
+                display:'flex',alignItems:'center',justifyContent:'center',
+                fontWeight:'800',fontSize:'11px',
+              }},d.day),
+              React.createElement('div',{style:{flex:1,minWidth:0}},
+                React.createElement('div',{style:{fontSize:'13px',fontWeight:'600',color:isExamDay?'#92400E':'#1F2937',lineHeight:1.4,marginBottom:'4px'}},d.topic),
+                React.createElement('div',{style:{display:'flex',gap:'5px',flexWrap:'wrap'}},
+                  d.time!=='—'&&React.createElement('span',{style:{fontSize:'11px',background:'#F0FDF4',color:'#15803D',borderRadius:'6px',padding:'2px 6px',fontWeight:'600'}},'⏱ ',d.time),
+                  React.createElement('span',{style:{fontSize:'11px',background:getTypeBg(d.type),color:'#374151',borderRadius:'6px',padding:'2px 6px',fontWeight:'500'}},d.type))));}),
+
+            React.createElement('div',{style:{background:'white',border:`1px solid ${pc.border}`,borderLeft:`4px solid ${pc.accent}`,borderRadius:'10px',padding:'10px 13px',marginTop:'4px'}},
+              React.createElement('p',{style:{fontSize:'13px',color:'#374151',margin:0,lineHeight:1.5}},
+                '💡 ',React.createElement('strong',null,'เคล็ดลับ:'),' ',week.tip)),
+
+            React.createElement('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:'8px',marginTop:'2px'}},
+              React.createElement('div',{style:{background:'white',borderRadius:'10px',padding:'9px',textAlign:'center',border:'1px solid #E5E7EB'}},
+                React.createElement('div',{style:{fontSize:'11px',color:'#9CA3AF',marginBottom:'2px'}},'จ–ศ (ต่อวัน)'),
+                React.createElement('div',{style:{fontSize:'14px',fontWeight:'700',color:'#14532D'}},'2–4 ชม./วัน')),
+              React.createElement('div',{style:{background:'white',borderRadius:'10px',padding:'9px',textAlign:'center',border:`1px solid ${pc.border}`}},
+                React.createElement('div',{style:{fontSize:'11px',color:'#9CA3AF',marginBottom:'2px'}},week.week===9?'ส–อา (สุดท้าย!)':'ส–อา (ต่อวัน)'),
+                React.createElement('div',{style:{fontSize:'14px',fontWeight:'700',color:pc.accent}},week.week===9?'2–3 ชม./วัน':'8–12 ชม./วัน'))))),
+
+        // Nav buttons
+        React.createElement('div',{style:{display:'flex',justifyContent:'space-between',marginTop:'12px',gap:'10px'}},
+          React.createElement('button',{
+            className:weekBtnClass.prev,
+            onClick:()=>handleWeekBtn('prev',activeWeek-1),
+            disabled:activeWeek===0,
+            style:{flex:1,padding:'10px',borderRadius:'10px',border:'none',fontFamily:'inherit',
+              cursor:activeWeek===0?'not-allowed':'pointer',fontWeight:'600',fontSize:'13px',
+              background:activeWeek===0?'#F3F4F6':'#14532D',
+              color:activeWeek===0?'#9CA3AF':'white',
+              transition:'all 0.15s'}},'← สัปดาห์ก่อน'),
+          React.createElement('div',{style:{display:'flex',alignItems:'center',fontSize:'12px',color:'#9CA3AF',fontWeight:'600',minWidth:'50px',justifyContent:'center'}},
+            activeWeek+1,'/',WEEKS.length),
+          React.createElement('button',{
+            className:weekBtnClass.next,
+            onClick:()=>handleWeekBtn('next',activeWeek+1),
+            disabled:activeWeek===WEEKS.length-1,
+            style:{flex:1,padding:'10px',borderRadius:'10px',border:'none',fontFamily:'inherit',
+              cursor:activeWeek===WEEKS.length-1?'not-allowed':'pointer',fontWeight:'600',fontSize:'13px',
+              background:activeWeek===WEEKS.length-1?'#F3F4F6':'#14532D',
+              color:activeWeek===WEEKS.length-1?'#9CA3AF':'white',
+              transition:'all 0.15s'}},'สัปดาห์ถัดไป →')),
+
+        // Progress bar all weeks
+        React.createElement('div',{style:{background:'white',borderRadius:'12px',padding:'12px 14px',marginTop:'12px',boxShadow:'0 1px 6px rgba(0,0,0,0.06)'}},
+          React.createElement('div',{style:{display:'flex',justifyContent:'space-between',marginBottom:'6px'}},
+            React.createElement('span',{style:{fontSize:'12px',fontWeight:'600',color:'#374151'}},'ภาพรวม 9 สัปดาห์'),
+            React.createElement('span',{style:{fontSize:'11px',color:'#6B7280'}},'ดู: สัปดาห์ที่ ',activeWeek+1)),
+          React.createElement('div',{style:{display:'flex',gap:'3px',marginBottom:'4px'}},
+            WEEKS.map((w,i)=>{
+              const wpc=PC[w.priority];
+              const curSt=getStudyStatus();
+              const isCur=curSt.phase==='during'&&curSt.weekIdx===i;
+              return React.createElement('div',{key:i,onClick:()=>changeWeek(i),style:{
+                flex:1,height:'9px',borderRadius:'5px',cursor:'pointer',
+                background:i<=activeWeek?wpc.accent:'#E5E7EB',
+                transform:isCur?'scaleY(1.6)':'scaleY(1)',
+                outline:isCur?'2px solid #22C55E':'none',outlineOffset:'1px',
+                transition:'all 0.2s',
+              },title:`ส.${w.week}: ${w.dateRange}`});})),
+          React.createElement('div',{style:{display:'flex',justifyContent:'space-between'}},
+            React.createElement('span',{style:{fontSize:'10px',color:'#9CA3AF'}},'29 มิ.ย. 69'),
+            React.createElement('span',{style:{fontSize:'10px',color:'#9CA3AF'}},'30 ส.ค. 69 🎯'))))),
+
+    // Footer
+    React.createElement('div',{style:{textAlign:'center',marginTop:'12px',fontSize:'11px',color:'#9CA3AF'}},'ตารางนี้ออกแบบให้เน้นบทที่ออกข้อสอบมากก่อน · ปรับได้ตามความต้องการ'));
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(React.createElement(StudySchedule));
+  </script>
+</body>
+</html>
